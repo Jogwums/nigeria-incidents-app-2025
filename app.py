@@ -3,7 +3,7 @@ import pandas as pd
 # import matplotlib.pyplot as plt
 # import plotly.express as px
 import altair as alt 
-import kagglehub
+# import kagglehub
 import os
 import re
 
@@ -82,7 +82,7 @@ def main():
     # bar chart 
     # data for bar chart top 10
     temp1 = temp1.nlargest(10,'count')
-    
+
     chart1 = alt.Chart(temp1).mark_bar().encode(
         x=alt.X('count:Q', title="Incident Count"),
         y=alt.Y('incident:N'),
@@ -90,6 +90,29 @@ def main():
 
     # display the chart
     st.altair_chart(chart1)
+
+    # chart on deaths 
+    temp2 = df.groupby('location')['Number of deaths']\
+    .sum().reset_index()
+
+    temp2 = (temp2.nlargest(10, 'Number of deaths')
+                .sort_values(by='Number of deaths',
+                              ascending=True)
+    )
+
+
+    # st.dataframe(temp2)
+
+    chart2 = alt.Chart(temp2).mark_bar().encode(
+        x=alt.X('Number of deaths:Q', title="Deaths"),
+        y=alt.Y('location:N', sort='-x'),
+        color=alt.Color("location:N", legend=None)
+    ).properties(height=600)
+
+    st.altair_chart(chart2)
+
+    # VIEW SELECTED DATA FOR SPECIFIC COLUMNS
+    st.dataframe(df[["location","incident","Number of deaths"]])
 
 
 
